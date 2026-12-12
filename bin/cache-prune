@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd)
+# shellcheck source=../lib/cache-prune.sh
+source "$REPO_ROOT/lib/cache-prune.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: bin/cache-prune [--config PATH] [--apply|--dry-run]
+
+Prune cache files older than the configured age. Dry-run is the default.
+
+Options:
+  --config PATH  JSON manifest to load
+  --apply        Delete reported files
+  --dry-run      Report only (default)
+  -h, --help     Show this help
+USAGE
+}
+
+config=${CACHE_PRUNE_CONFIG:-"$REPO_ROOT/config/cache-prune.json"}
+apply=0
+
+while (($# > 0)); do
+  case $1 in
+    --config)
+      if (($# < 2)); then
+        printf 'cache-prune: --config needs a path\n' >&2
+        exit 2
+      fi
+      config=$2
+      shift 2
+      ;;
+    --apply)
+      apply=1
+      shift
+      ;;
+    --dry-run)
+      apply=0
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'cache-prune: unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ ! -f $config ]]; then
+  printf 'cache-prune: config not found: %s\n' "$config" >&2
+  exit 2
+fi
+
+run_prune "$config" "$apply"
