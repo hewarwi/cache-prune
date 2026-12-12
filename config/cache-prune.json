@@ -1,0 +1,9 @@
+{
+  "age_days": 30,
+  "targets": [
+    { "path": "~/.cache/huggingface", "kind": "model" },
+    { "path": "~/.cache/pip", "kind": "package" },
+    { "path": "~/.cache/torch", "kind": "model" }
+  ],
+  "exclude": ["*.lock", "*.json"]
+}
